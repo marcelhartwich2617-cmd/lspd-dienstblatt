@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LSPD Dienstblatt</title>
+<meta name="description" content="LSPD Dienstblatt: Mitglieder, Ausbildungen, Akten, Bußgeldkatalog und Strafrechner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#13161c;--side:#191c23;--card:#1e2229;--card2:#23272f;--ink:#e8eaed;--mute:#8b929c;--line:#2c313a;--blue:#3b82f6;--sky:#60a5fa;--red:#ef4444;--ok:#22c55e;--purple:#a78bfa;--gold:#c9a227}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 16px;font-weight:600}
+button.pri{background:#16301f;border-color:#1f6b3a;color:#4ade80}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:72px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;position:sticky;top:0;height:100vh}
+.logo{width:44px;height:44px;padding-bottom:12px;margin-bottom:8px;border-bottom:2px solid var(--red)}
+nav{display:contents}
+nav a{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--mute);text-decoration:none}
+nav a svg{width:22px;height:22px}
+nav a:hover{background:var(--card);color:var(--ink)}
+nav a[aria-current=page]{background:#1d2a44;color:var(--sky)}
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--side);position:sticky;top:0;z-index:5}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 18px;margin-inline:auto;font-size:15px}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px}
+.status .sep{color:var(--mute)}
+.status b{font-weight:700}
+.status .alert{color:#f87171}
+.who{display:flex;align-items:center;gap:10px;font-weight:600}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2a3140;color:var(--ink);font-weight:700;font-size:14px;flex:none}
+#conn{font-size:12px;color:var(--mute)}
+@media(max-width:700px){.app{grid-template-columns:1fr}aside{position:sticky;top:auto;bottom:0;height:auto;flex-direction:row;justify-content:space-around;order:2;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:6}.logo{display:none}.topbar{padding:10px 12px}.who span{display:none}}
+</style>
+<div class="app">
+<aside>
+ <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l7 7 10-2 2 10 9 6-5 9 5 9-9 6-2 10-10-2-7 7-7-7-10 2-2-10-9-6 5-9-5-9 9-6 2-10 10 2z" fill="#3b82f6"/><circle cx="32" cy="32" r="17" fill="#13161c"/><path d="M32 20l3.5 7.5 8 .8-6 5.5 1.8 8L32 37.6 24.7 41.8l1.8-8-6-5.5 8-.8z" fill="#e8eaed"/></svg>
+ <nav>
+  <a href="#profil" title="Mein Profil" aria-label="Mein Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+  <a href="#mitglieder" title="Mitglieder" aria-label="Mitglieder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.6-5.5 7-5.5s6 2 7 5.5M15 14.5c3 0 5.2 1.6 6 4.5"/></svg></a>
+  <a href="#ausbildung" title="Ausbildung & Beförderung" aria-label="Ausbildung und Beförderung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></a>
+  <a href="#akten" title="Akten" aria-label="Akten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg></a>
+  <a href="#rechner" title="Strafrechner" aria-label="Strafrechner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></a>
+  <a href="#katalog" title="Bußgeldkatalog" aria-label="Bußgeldkatalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></a>
+ </nav>
+</aside>
+<div>
+<div class="topbar">
+ <div class="status"><span><span class="dot"></span>LSPD: <b id="sAct">0</b> aktiv</span><span class="sep">·</span><span>Offene Akten: <b id="sOpen">0</b></span><span class="sep">·</span><span>Fahndungen: <b class="alert" id="sWant">0</b></span></div>
+ <div class="who"><div class="av" id="topAv">?</div><span id="topName">Gast</span></div>
+ <button type="button" id="authBtn" style="min-height:38px">Mit Discord anmelden</button>
+ <span id="conn">verbinde …</span>
+</div>
+
+<style>
+main{max-width:1320px;margin:0 auto;padding:24px 24px 64px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar h2{font-size:30px;margin-right:auto;display:flex;gap:12px;align-items:center}
+.bar h2 svg{width:30px;height:30px;color:var(--blue)}
+.bar input,.bar select{width:auto;flex:1 1 200px;max-width:320px}
+.tier{margin:22px 0 10px;font-weight:700;color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card2)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--card2)}
+.rk{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.rk i{font-style:normal;display:inline-grid;place-items:center;min-width:30px;height:24px;border-radius:7px;background:#1d2a44;color:var(--sky);font-size:13px}
+.pill,.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#262a32;color:#b8bec7}
+.chip.b{background:#172544;border-color:#1f3f7a;color:var(--sky)}
+.chip.p{background:#241d3d;border-color:#43357a;color:var(--purple)}
+.pill.ok{background:#13281b;border-color:#1f6b3a;color:#4ade80}.pill.no{background:#2e1517;border-color:#7a2a2f;color:#f87171}.pill.warn{background:#2c2512;border-color:#6b5520;color:#facc15}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.sample{font-size:13px;color:var(--mute);margin:8px 0 0}
+section[hidden]{display:none}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px;cursor:pointer}
+.mrow:hover{background:var(--card2)}
+.mrow .nm{min-width:150px;flex:0 1 220px}
+.mrow .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}
+.mrow .nm small{color:var(--mute)}
+.mrow .chips{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.mrow .act{display:flex;gap:8px;margin-left:auto}
+.ib{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px}
+.ib svg{width:18px;height:18px}
+.ib.g{background:#13281b;border-color:#1f6b3a;color:#4ade80}.ib.r{background:#2e1517;border-color:#7a2a2f;color:#f87171}
+</style>
+<style>
+.hero{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:12px 0 28px;border-bottom:1px solid var(--line);margin-bottom:28px;text-align:left}
+.ring{width:128px;height:128px;border-radius:50%;padding:5px;background:conic-gradient(var(--red),#7a1d24,var(--red));box-shadow:0 0 34px #ef444440;flex:none}
+.ring div{width:100%;height:100%;border-radius:50%;background:#262b35;display:grid;place-items:center;font-size:44px;font-weight:800}
+.hero h1{font-size:44px}
+.hero p{margin:4px 0 0;color:#c3c8cf;font-size:20px}
+.hero .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;width:100%}
+.hero .btns button{background:#162440;border-color:#2a4d8f;color:var(--sky)}
+.hero .btns button.pri{background:#13281b;border-color:#1f6b3a;color:#4ade80}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px;margin-bottom:32px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ic h4{margin:0;display:flex;gap:10px;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);font-size:16px}
+.ic h4 svg{width:18px;height:18px}
+.ic div{padding:18px 22px;font-size:16px}
+.ic.r{border-color:#5a2328}.ic.r svg{color:#f87171}
+.ic.b{border-color:#24406f}.ic.b svg{color:var(--sky)}
+.ic.g{border-color:#1d4d2e}.ic.g svg{color:#4ade80}
+.ic.y{border-color:#5c4a1a}.ic.y svg{color:var(--gold)}
+#me{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:24px}
+#me select{width:auto;flex:1 1 200px;max-width:280px}
+</style>
+<main>
+<div id="me">Rechte werden geladen …</div>
+
+<section id="v-profil">
+ <div id="prof"></div>
+</section>
+
+<section id="v-mitglieder">
+ <div class="bar"><h2><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="4"/><circle cx="17.5" cy="9" r="3"/><path d="M1 21c.6-4.5 3.8-7 8-7s7.4 2.5 8 7zM16 14.2c3.7-.4 6.4 1.6 7 5.8h-5c-.2-2.4-.9-4.3-2-5.8z"/></svg>Mitglieder</h2><input id="qMem" type="search" placeholder="Name oder DN suchen" aria-label="Mitglieder suchen"><select id="fUnit" aria-label="Unit filtern"><option value="">Alle Units</option></select><button class="pri" id="addMem">Officer hinzufügen</button></div>
+ <div id="memList"></div>
+</section>
+
+<section id="v-ausbildung" hidden>
+ <div class="bar"><h2>Ausbildung &amp; Beförderung</h2><select id="selMem" aria-label="Officer wählen"></select><button class="pri" id="addHist">Eintrag hinzufügen</button></div>
+ <div id="profile"></div>
+</section>
+
+<section id="v-akten" hidden>
+ <div class="bar"><h2>Akten</h2><input id="qAkt" type="search" placeholder="Person oder Delikt suchen" aria-label="Akten suchen"><select id="fAkt" aria-label="Akten filtern"><option value="">Alle Akten</option><option value="offen">Offen</option><option value="abgeschlossen">Abgeschlossen</option><option value="fahndung">Nur Fahndungen</option></select><button class="pri" id="addAkt">Neue Akte</button></div>
+ <div id="aktList"></div>
+</section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.cats button{min-height:36px;padding:0 14px;border-radius:999px;font-size:14px}
+.cats button[aria-pressed=true]{background:#172544;border-color:#1f3f7a;color:var(--sky)}
+.law{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.law.on{border-color:#1f6b3a;background:#16221b}
+.law h4{margin:0;font-size:16px}.law h4 span{color:var(--sky);margin-right:8px}
+.law p{margin:0;color:var(--mute);font-size:14px;grid-column:1/-1}
+.law .meta{display:flex;flex-wrap:wrap;gap:6px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty b{min-width:20px;text-align:center}
+.qty button{width:40px;height:40px;min-height:40px;padding:0;border-radius:10px}
+.bill{position:sticky;top:84px;background:var(--card);border:1px solid #24406f;border-radius:14px;overflow:hidden}
+.bill h3{padding:16px 20px;border-bottom:1px solid var(--line);font-size:18px}
+.bill ul{list-style:none;margin:0;padding:8px 20px;max-height:280px;overflow:auto}
+.bill li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bill li:last-child{border:0}
+.tot{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.tot .big{display:flex;justify-content:space-between;align-items:baseline}
+.tot .big b{font-size:28px;font-weight:800}
+.tot .big b.j{color:#f87171}
+.tot .acts2{display:flex;flex-wrap:wrap;gap:8px}
+.tot .acts2 button{flex:1 1 140px}
+</style>
+<section id="v-rechner" hidden>
+ <div class="bar"><h2><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm1 3v4h10V5zm0 7v2h2v-2zm4 0v2h2v-2zm4 0v6h2v-6zm-8 4v2h2v-2zm4 0v2h2v-2z"/></svg>Strafrechner</h2><input id="qCalc" type="search" placeholder="Paragraf, Delikt oder Gesetzestext suchen" aria-label="Strafkatalog durchsuchen"></div>
+ <div class="calc">
+  <div><div class="cats" id="calcCats"></div><div id="calcList"></div></div>
+  <div class="bill" aria-live="polite">
+   <h3>Strafzettel</h3>
+   <ul id="billList"></ul>
+   <div class="tot">
+    <label>Strafmaß<select id="calcMod"><option value="1">Regulär</option><option value="0.75">Geständnis / Kooperation (−25 %)</option><option value="1.5">Wiederholungstäter (+50 %)</option></select></label>
+    <div class="big"><span>Geldstrafe</span><b id="totFine">0 $</b></div>
+    <div class="big"><span>Haft</span><b class="j" id="totJail">0 HE</b></div>
+    <div class="acts2"><button type="button" id="calcCopy">Text kopieren</button><button type="button" class="pri" id="calcAkt">Als Akte anlegen</button><button type="button" id="calcClear">Leeren</button></div>
+    <p class="sample" id="calcMsg"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="v-katalog" hidden>
+ <div class="bar"><h2>Bußgeldkatalog</h2><input id="qKat" type="search" placeholder="Paragraf oder Delikt suchen" aria-label="Katalog suchen"><button class="pri" id="addKat">Delikt hinzufügen</button></div>
+ <div id="katList"></div>
+</section>
+
+</main>
+</div>
+</div>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0b1424b3}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h3{font-size:28px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.acts .del{margin-right:auto;color:var(--red)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;max-height:240px;overflow:auto;padding:4px}
+.checks label{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.checks input{width:20px;min-height:20px}
+.sum{font-weight:600}
+.card{background:var(--card);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h3{font-size:24px;margin-bottom:10px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl li:last-child{border:0}
+.tl time{color:var(--mute);font-size:14px}
+.tr{display:flex;flex-wrap:wrap;gap:8px}
+.tr button{min-height:40px;font-weight:500}
+.tr button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.ladder{display:flex;gap:3px;margin-top:10px}
+.ladder span{flex:1;height:10px;border-radius:3px;background:var(--line)}
+.ladder span.on{background:var(--sky)}
+.ladder span.me{background:var(--red)}
+</style>
+
+<dialog id="dMem"><form id="fMem">
+ <h3 id="tMem">Officer</h3>
+ <div class="row"><label>Name<input id="mName" required></label><label>Dienstnummer<input id="mDn" placeholder="z. B. PU-76"></label></div>
+ <div class="row"><label>Rang<select id="mRank"></select></label><label>Unit<select id="mUnit"></select></label></div>
+ <div class="row"><label>Status<select id="mStatus"><option>Aktiv</option><option>Abwesend</option><option>Suspendiert</option></select></label><label>Eingestellt am<input id="mJoin" type="date"></label></div>
+ <label>Notiz<textarea id="mNote" rows="2"></textarea></label>
+ <p id="mLink" class="sample" hidden></p>
+ <div class="acts"><button type="button" class="del" id="mDel">Löschen</button><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dHist"><form id="fHist">
+ <h3>Eintrag</h3>
+ <div class="row"><label>Officer<select id="hMem"></select></label><label>Art<select id="hType"><option>Ausbildung</option><option>Prüfung bestanden</option><option>Beförderung</option><option>Degradierung</option><option>Sanktion</option><option>Verwarnung</option></select></label></div>
+ <div class="row" id="hRankRow"><label>Neuer Rang<select id="hRank"></select></label><label>Datum<input id="hDate" type="date"></label></div>
+ <label>Details<input id="hText" placeholder="z. B. Funkprüfung bei Ausbilder X"></label>
+ <label>Eingetragen von<input id="hBy"></label>
+ <div class="acts"><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dAkt"><form id="fAkt">
+ <h3 id="tAkt">Akte</h3>
+ <div class="row"><label>Person<input id="aPerson" required></label><label>Datum<input id="aDate" type="date"></label></div>
+ <label>Delikte<input id="aQ" type="search" placeholder="Delikt suchen"></label>
+ <div class="checks" id="aCharges"></div>
+ <p class="sum" id="aSum">0 $ · 0 HE</p>
+ <div class="row"><label>Beamter<input id="aOff"></label><label>Status<select id="aStatus"><option value="offen">Offen</option><option value="abgeschlossen">Abgeschlossen</option></select></label></div>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="aWant" type="checkbox" style="width:22px;min-height:22px"> Zur Fahndung ausgeschrieben</label>
+ <label>Notizen<textarea id="aNote" rows="3"></textarea></label>
+ <div class="acts"><button type="button" class="del" id="aDel">Löschen</button><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<dialog id="dKat"><form id="fKat">
+ <h3>Delikt</h3>
+ <div class="row"><label>Paragraf<input id="kCode" required placeholder="§ 12"></label><label>Kategorie<select id="kCat"><option>Verkehr</option><option>Ordnung</option><option>Eigentum</option><option>Gewalt</option><option>Waffen</option><option>Drogen</option><option>Staat</option></select></label></div>
+ <label>Delikt<input id="kName" required></label>
+ <label>Gesetzestext / Erklärung<textarea id="kDesc" rows="3"></textarea></label>
+ <div class="row"><label>Geldstrafe ($)<input id="kFine" type="number" min="0" step="50"></label><label>Haft (HE)<input id="kJail" type="number" min="0"></label></div>
+ <div class="acts"><button type="button" class="del" id="kDel">Löschen</button><button type="button" data-close>Abbrechen</button><button class="pri">Speichern</button></div>
+</form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const RANKS=["Suspended","Cadet","Officer I","Officer II","Senior Officer","Field Training Officer","Unit Trainee","Traffic Officer","SRT Operator","Detective","Air Support Pilot","Sergeant","SRT Team Leader","Internal Affairs Agent","Academy Instructor","Lieutenant","Captain","Deputy Commander","Commander","Assistant Chief","Executive Chief","Deputy Chief of Police","Chief of Police"];
+const TIERS=[[20,23,"Leitung"],[16,19,"Unit-Führung"],[8,15,"Spezialisten"],[1,7,"Streifendienst"]];
+const UNITS=["Leitung","PU – Patrol Unit","TU – Traffic Unit","SRT – Special Response Team","CID – Criminal Investigation Division","ASU – Air Support Unit","PAU – Police Academy Unit","IAD – Internal Affairs Division"];
+const TRAIN=["Grundausbildung","Verhaftung","Rechtskunde","Funk","Fahrsicherheit","Erste Hilfe","Waffenschein","FTO-Lehrgang"];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtD=s=>s?s.split("-").reverse().join("."):"–";
+const rname=r=>RANKS[(r|0)-1]||"–";
+const S={members:[],history:[],files:[],catalog:[],claims:[]};
+let db=null,cur="profil",selId="",editId=null;
+/* Rechte nach Abteilung (aus der Bewerbung) */
+const PERMS={PU:["files"],TU:["files"],SRT:["files","wanted"],CID:["files","wanted"],ASU:["files"],PAU:["members","train","promote"],IAD:["discipline"]};
+const AREA={members:"Mitglieder",train:"Ausbildungen",promote:"Beförderungen",discipline:"Sanktionen",files:"Akten",wanted:"Fahndungen",catalog:"Bußgeldkatalog"};
+const ME={uid:null,owner:false};
+const myM=()=>ME.uid?S.members.find(x=>x.uid===ME.uid):null;
+const isLead=m=>m&&(m.unit==="Leitung"||m.rank>=20);
+function can(a){if(ME.owner)return true;const m=myM();if(!m||m.status==="Suspendiert")return false;if(isLead(m))return true;return(PERMS[(m.unit||"").split(" ")[0]]||[]).includes(a)}
+const HTYPES={"Ausbildung":"train","Prüfung bestanden":"train","Beförderung":"promote","Degradierung":"discipline","Sanktion":"discipline","Verwarnung":"discipline"};
+function lock(form,ok){form.querySelectorAll("input,select,textarea").forEach(e=>e.disabled=!ok);form.querySelectorAll(".pri,.del").forEach(b=>{if(!ok)b.hidden=true;else if(b.classList.contains("pri"))b.hidden=false})}
+
+const opt=(arr,valFn=(x,i)=>i+1)=>arr.map((x,i)=>`<option value="${esc(valFn(x,i))}">${esc(x)}</option>`).join("");
+const rankOpts=RANKS.map((r,i)=>({r,n:i+1})).reverse().map(o=>`<option value="${o.n}">${o.n} | ${esc(o.r)}</option>`).join("");
+$("mRank").innerHTML=rankOpts;$("hRank").innerHTML=rankOpts;
+$("mUnit").innerHTML=opt(UNITS,x=>x);$("fUnit").innerHTML+=opt(UNITS,x=>x);
+
+/* storage */
+async function save(col,obj){obj.id=obj.id||crypto.randomUUID();obj.at=Date.now();
+ if(db){try{await db.doc(col+"/"+obj.id).set(obj)}catch(e){toast("Speichern fehlgeschlagen: keine Schreibrechte?");return}}
+ else{const a=S[col],i=a.findIndex(x=>x.id===obj.id);i<0?a.push(obj):a[i]=obj;render()}}
+async function del(col,id){if(db){try{await db.doc(col+"/"+id).delete()}catch(e){toast("Löschen fehlgeschlagen")}}else{S[col]=S[col].filter(x=>x.id!==id);render()}}
+function toast(t){$("conn").textContent=t}
+
+/* views */
+function route(){const h=location.hash.slice(1);cur=["profil","mitglieder","ausbildung","akten","rechner","katalog"].includes(h)?h:"profil";
+ document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+cur);
+ document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ render()}
+addEventListener("hashchange",route);
+
+function render(){
+ const m=S.members;
+ $("sAct").textContent=m.filter(x=>x.status==="Aktiv").length;
+ $("sOpen").textContent=S.files.filter(x=>x.status==="offen").length;
+ $("sWant").textContent=S.files.filter(x=>x.wanted).length;
+ $("addMem").hidden=!can("members");$("addHist").hidden=!(can("train")||can("promote")||can("discipline"));$("addAkt").hidden=!can("files");$("addKat").hidden=!can("catalog");
+ renderMe();
+ if(cur==="profil")renderMine();
+ if(cur==="mitglieder")renderMembers();
+ if(cur==="ausbildung")renderProfile();
+ if(cur==="akten")renderFiles();
+ if(cur==="katalog")renderCatalog();
+ if(cur==="rechner")renderCalc();
+}
+
+const ini=n=>String(n||"?").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase();
+const stCls=x=>x.status==="Aktiv"?"ok":x.status==="Suspendiert"?"no":"warn";
+const IC={edit:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.3V21h3.7l11-11-3.7-3.7zM20.7 7a1 1 0 000-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',chk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>'};
+function renderMembers(){
+ const q=$("qMem").value.toLowerCase(),u=$("fUnit").value;
+ const list=S.members.filter(x=>(!q||(x.name+" "+x.dn).toLowerCase().includes(q))&&(!u||x.unit===u)).sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name));
+ if(!list.length){$("memList").innerHTML=`<div class="empty">${S.members.length?"Keine Treffer.":"Noch keine Officer eingetragen. Füge oben den ersten hinzu."}</div>`;return}
+ const ed=can("members");
+ $("memList").innerHTML=TIERS.map(([lo,hi,t])=>{const g=list.filter(x=>x.rank>=lo&&x.rank<=hi);if(!g.length)return"";
+  return `<div class="tier">${t} · ${g.length}</div>${g.map(x=>`<div class="mrow" data-id="${esc(x.id)}" tabindex="0"><div class="av" style="width:52px;height:52px;font-size:17px">${esc(ini(x.name))}</div><div class="nm"><b>${esc(x.name)}</b><small>${esc(x.unit)}</small></div><div class="chips"><span class="chip">${esc(x.dn||"ohne DN")}</span><span class="chip b">${x.rank} · ${esc(rname(x.rank))}</span><span class="pill ${stCls(x)}">${esc(x.status)}</span>${x.uid?'<span class="chip p">Konto verknüpft</span>':""}</div><div class="act"><button type="button" class="ib" aria-label="${ed?"Bearbeiten":"Ansehen"}">${ed?IC.edit:IC.eye}</button></div></div>`).join("")}`}).join("");
+}
+
+function renderMine(){
+ const m=myM(),nm=m?.name||(ME.owner?"Leitung":"Gast"),tr=m?.trainings||{};
+ const files=m?S.files.filter(f=>f.officer===m.name).length:0;
+ const ar=Object.keys(AREA).filter(can);
+ const card=(cls,icon,label,val)=>`<div class="ic ${cls}"><h4>${icon}${label}</h4><div>${val}</div></div>`;
+ const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p}</svg>`;
+ $("prof").innerHTML=`<div class="hero"><div class="ring"><div>${esc(ini(nm))}</div></div><div><h1>${esc(nm)}</h1><p>${m?esc(rname(m.rank))+" · "+esc(m.unit):ME.owner?"Inhaber des Dienstblatts":"Konto nicht verknüpft"}</p></div>
+  <div class="btns"><button type="button" id="goAus">${I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>').replace('<svg','<svg width="18" height="18"')} Meine Ausbildungen</button>${can("files")?`<button type="button" class="pri" id="goAkt">+ Neue Akte</button>`:""}</div></div>
+  <div class="grid">
+   ${card("r",I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4M7 13h10"/>'),"Dienstnummer",esc(m?.dn||"–"))}
+   ${card("b",I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),"Rang",m?`${m.rank} · ${esc(rname(m.rank))}`:"–")}
+   ${card("g",I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),"Ausbildungen",m?`${TRAIN.filter(t=>tr[t]).length} von ${TRAIN.length} abgeschlossen`:"–")}
+   ${card("y",I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'),"Rechte",ar.length?ar.map(a=>`<span class="chip b" style="margin:2px">${AREA[a]}</span>`).join(" "):"nur lesen")}
+   ${card("b",I('<path d="M3 6h6l2 2h10v11H3z"/>'),"Meine Akten",m?String(files):"–")}
+   ${card("g",I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),"Im LSPD seit",m?fmtD(m.joined):"–")}
+  </div>`;
+}
+$("prof").addEventListener("click",e=>{if(e.target.closest("#goAus")){selId=myM()?.id||selId;location.hash="ausbildung"}if(e.target.closest("#goAkt")){location.hash="akten";openAkt()}});
+
+function renderProfile(){
+ const ms=[...S.members].sort((a,b)=>b.rank-a.rank);
+ $("selMem").innerHTML=ms.length?ms.map(x=>`<option value="${esc(x.id)}">${esc(rname(x.rank))} · ${esc(x.name)}</option>`).join(""):`<option value="">Keine Officer</option>`;
+ if(!ms.find(x=>x.id===selId))selId=ms[0]?.id||"";$("selMem").value=selId;
+ const x=S.members.find(y=>y.id===selId);
+ if(!x){$("profile").innerHTML=`<div class="empty">Trage zuerst Officer unter „Mitglieder“ ein.</div>`;return}
+ const h=S.history.filter(y=>y.memberId===x.id).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.at-a.at);
+ const tr=x.trainings||{};
+ $("profile").innerHTML=`<div class="card"><h3>${esc(x.name)} <span class="pill">${esc(x.dn||"ohne DN")}</span></h3>
+  <div class="rk"><i>${x.rank}</i>${esc(rname(x.rank))} · ${esc(x.unit)}</div>
+  <div class="ladder" aria-label="Rang ${x.rank} von 23">${RANKS.map((r,i)=>`<span class="${i+1===x.rank?"me":i+1<x.rank?"on":""}" title="${i+1} | ${esc(r)}"></span>`).join("")}</div></div>
+  <div class="card"><h3>Ausbildungen ${TRAIN.filter(t=>tr[t]).length}/${TRAIN.length}</h3><div class="tr">${TRAIN.map(t=>`<button type="button" data-train="${esc(t)}" aria-pressed="${!!tr[t]}" ${can("train")?"":"disabled"}>${esc(t)}</button>`).join("")}</div></div>
+  <div class="card"><h3>Verlauf</h3>${h.length?`<ul class="tl">${h.map(y=>`<li><time>${fmtD(y.date)}</time><div><span class="pill ${/Sanktion|Degradierung|Verwarnung/.test(y.type)?"no":/Beförderung/.test(y.type)?"ok":""}">${esc(y.type)}</span> ${y.rankTo?`→ ${esc(rname(y.rankTo))}`:""}<div>${esc(y.text)}</div>${y.by?`<small style="color:var(--mute)">eingetragen von ${esc(y.by)}</small>`:""}</div></li>`).join("")}</ul>`:`<p style="color:var(--mute);margin:0">Noch keine Einträge.</p>`}</div>`;
+}
+
+function renderFiles(){
+ const q=$("qAkt").value.toLowerCase(),f=$("fAkt").value;
+ const list=S.files.filter(x=>(!q||(x.person+" "+chargeNames(x)).toLowerCase().includes(q))&&(!f||(f==="fahndung"?x.wanted:x.status===f))).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.at-a.at);
+ $("aktList").innerHTML=list.length?`<table class="stack"><thead><tr><th>Datum</th><th>Person</th><th>Delikte</th><th>Strafe</th><th>Beamter</th><th>Status</th></tr></thead><tbody>${list.map(x=>`<tr class="click" data-akt="${esc(x.id)}" tabindex="0"><td>${fmtD(x.date)}</td><td><b>${esc(x.person)}</b>${x.wanted?' <span class="pill no">Fahndung</span>':""}</td><td>${esc(chargeNames(x))||"–"}</td><td>${(x.fine||0).toLocaleString("de-DE")} $ · ${x.jail||0} HE</td><td>${esc(x.officer)}</td><td><span class="pill ${x.status==="offen"?"warn":"ok"}">${x.status==="offen"?"Offen":"Abgeschlossen"}</span></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${S.files.length?"Keine Treffer.":"Noch keine Akten angelegt."}</div>`;
+}
+const chargeNames=x=>(x.charges||[]).map(id=>{const c=S.catalog.find(k=>k.id===id);return c?c.code+" "+c.name:""}).filter(Boolean).join(", ");
+
+function renderCatalog(){
+ const q=$("qKat").value.toLowerCase();
+ const list=S.catalog.filter(x=>!q||(x.code+" "+x.name+" "+x.cat).toLowerCase().includes(q)).sort((a,b)=>(parseInt(a.code.replace(/\D/g,""))||0)-(parseInt(b.code.replace(/\D/g,""))||0));
+ $("katList").innerHTML=list.length?`<table class="stack"><thead><tr><th>Paragraf</th><th>Delikt</th><th>Kategorie</th><th>Geldstrafe</th><th>Haft</th></tr></thead><tbody>${list.map(x=>`<tr class="click" data-kat="${esc(x.id)}" tabindex="0"><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}</td><td><span class="pill">${esc(x.cat)}</span></td><td>${(x.fine||0).toLocaleString("de-DE")} $</td><td>${x.jail||0} HE</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${S.catalog.length?"Keine Treffer.":"Der Katalog ist leer."}</div>`;
+}
+
+/* dialogs */
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+function openMem(x){editId=x?.id||null;const ok=can("members");$("tMem").textContent=!ok?"Officer":x?"Officer bearbeiten":"Officer hinzufügen";
+ $("mName").value=x?.name||"";$("mDn").value=x?.dn||"";$("mRank").value=x?.rank||2;$("mUnit").value=x?.unit||UNITS[1];$("mStatus").value=x?.status||"Aktiv";$("mJoin").value=x?.joined||today();$("mNote").value=x?.note||"";
+ lock($("fMem"),ok);$("mDel").hidden=!x||!ok;
+ const L=$("mLink"),lead=ME.owner||isLead(myM());L.hidden=!x||!lead;
+ const cl=x&&S.claims.find(c=>c.memberId===x.id);
+ if(x&&lead)L.innerHTML=x.uid?`Discord-Konto verknüpft. <button type="button" id="mUnlink">Verknüpfung lösen</button>`:cl?`Konto möchte sich verknüpfen. <button type="button" class="pri" id="mConfirm">Bestätigen</button> <button type="button" id="mReject">Ablehnen</button>`:"Noch kein Discord-Konto verknüpft.";
+ $("dMem").showModal()}
+$("mLink").addEventListener("click",e=>{const x=S.members.find(y=>y.id===editId);if(!x)return;const id=e.target.id;
+ const cl=S.claims.find(c=>c.memberId===x.id);
+ if(id==="mConfirm"&&cl){save("members",{...x,uid:cl.id});del("claims",cl.id)}
+ if(id==="mReject"&&cl)del("claims",cl.id);
+ if(id==="mUnlink")save("members",{...x,uid:null,claim:null});
+ if(/^m(Confirm|Reject|Unlink)$/.test(id))$("dMem").close()});
+$("addMem").onclick=()=>openMem();
+$("fMem").onsubmit=e=>{e.preventDefault();const o=S.members.find(x=>x.id===editId)||{};
+ save("members",{...o,id:editId||undefined,name:$("mName").value.trim(),dn:$("mDn").value.trim(),rank:+$("mRank").value,unit:$("mUnit").value,status:$("mStatus").value,joined:$("mJoin").value,note:$("mNote").value,trainings:o.trainings||{}});$("dMem").close()};
+$("mDel").onclick=()=>{if($("mDel").dataset.sure){del("members",editId);$("dMem").close();$("mDel").textContent="Löschen";delete $("mDel").dataset.sure}else{$("mDel").dataset.sure=1;$("mDel").textContent="Wirklich löschen?"}};
+$("dMem").addEventListener("close",()=>{$("mDel").textContent="Löschen";delete $("mDel").dataset.sure});
+
+function rowOpen(e,attr,fn){const r=e.target.closest(`[data-${attr}]`);if(r&&(e.type==="click"||e.key==="Enter"))fn(r.dataset[attr])}
+$("memList").addEventListener("click",e=>rowOpen(e,"id",id=>openMem(S.members.find(x=>x.id===id))));
+$("memList").addEventListener("keydown",e=>rowOpen(e,"id",id=>openMem(S.members.find(x=>x.id===id))));
+$("qMem").oninput=$("fUnit").onchange=renderMembers;
+
+$("selMem").onchange=()=>{selId=$("selMem").value;renderProfile()};
+$("profile").addEventListener("click",e=>{const b=e.target.closest("[data-train]");if(!b)return;const x=S.members.find(y=>y.id===selId);if(!x)return;
+ const tr={...(x.trainings||{})};tr[b.dataset.train]=!tr[b.dataset.train];save("members",{...x,trainings:tr})});
+function syncRankRow(){$("hRankRow").firstElementChild.hidden=!/Beförderung|Degradierung/.test($("hType").value)}
+$("hType").onchange=syncRankRow;
+$("addHist").onclick=()=>{const ms=[...S.members].sort((a,b)=>b.rank-a.rank);if(!ms.length){location.hash="mitglieder";return}
+ $("hType").innerHTML=Object.keys(HTYPES).filter(t=>can(HTYPES[t])).map(t=>`<option>${esc(t)}</option>`).join("");$("hBy").value=myM()?.name||"";
+ $("hMem").innerHTML=ms.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");$("hMem").value=selId||ms[0].id;
+ const x=S.members.find(y=>y.id===$("hMem").value);$("hRank").value=Math.min(23,(x?.rank||1)+1);$("hDate").value=today();$("hText").value="";syncRankRow();$("dHist").showModal()};
+$("fHist").onsubmit=e=>{e.preventDefault();const mid=$("hMem").value,x=S.members.find(y=>y.id===mid),t=$("hType").value,rk=/Beförderung|Degradierung/.test(t)?+$("hRank").value:null;
+ save("history",{memberId:mid,type:t,text:$("hText").value.trim(),date:$("hDate").value,by:$("hBy").value.trim(),rankFrom:x?.rank||null,rankTo:rk});
+ if(x&&rk)save("members",{...x,rank:rk});selId=mid;$("dHist").close()};
+
+function drawCharges(sel){const q=$("aQ").value.toLowerCase();
+ $("aCharges").innerHTML=S.catalog.filter(k=>!q||(k.code+" "+k.name).toLowerCase().includes(q)||sel.has(k.id)).map(k=>`<label><input type="checkbox" value="${esc(k.id)}" ${sel.has(k.id)?"checked":""}>${esc(k.code)} ${esc(k.name)}</label>`).join("")||'<span style="color:var(--mute)">Katalog ist leer.</span>';sumCharges()}
+let aSel=new Set();
+function sumCharges(){let f=0,j=0;aSel.forEach(id=>{const k=S.catalog.find(c=>c.id===id);if(k){f+=k.fine||0;j+=k.jail||0}});$("aSum").textContent=`Gesamt: ${f.toLocaleString("de-DE")} $ · ${j} HE`;return[f,j]}
+$("aCharges").addEventListener("change",e=>{e.target.checked?aSel.add(e.target.value):aSel.delete(e.target.value);sumCharges()});
+$("aQ").oninput=()=>drawCharges(aSel);
+function openAkt(x,preset){editId=x?.id||null;$("tAkt").textContent=x?"Akte bearbeiten":"Neue Akte";aSel=new Set(x?.charges||preset||[]);$("aQ").value="";
+ $("aPerson").value=x?.person||"";$("aDate").value=x?.date||today();$("aOff").value=x?.officer||myM()?.name||"";$("aStatus").value=x?.status||"offen";$("aWant").checked=!!x?.wanted;$("aNote").value=x?.note||"";drawCharges(aSel);
+ const ok=can("files");if(!ok)$("tAkt").textContent="Akte";lock($("fAkt"),ok);$("aDel").hidden=!x||!ok;$("aWant").disabled=!can("wanted");$("aQ").disabled=false;$("dAkt").showModal()}
+$("addAkt").onclick=()=>openAkt();
+$("fAkt").onsubmit=e=>{e.preventDefault();const[f,j]=sumCharges();save("files",{id:editId||undefined,person:$("aPerson").value.trim(),date:$("aDate").value,charges:[...aSel],fine:f,jail:j,officer:$("aOff").value.trim(),status:$("aStatus").value,wanted:$("aWant").checked,note:$("aNote").value});$("dAkt").close()};
+$("aDel").onclick=()=>{if($("aDel").dataset.sure){del("files",editId);$("dAkt").close()}else{$("aDel").dataset.sure=1;$("aDel").textContent="Wirklich löschen?"}};
+$("dAkt").addEventListener("close",()=>{$("aDel").textContent="Löschen";delete $("aDel").dataset.sure});
+$("aktList").addEventListener("click",e=>rowOpen(e,"akt",id=>openAkt(S.files.find(x=>x.id===id))));
+$("aktList").addEventListener("keydown",e=>rowOpen(e,"akt",id=>openAkt(S.files.find(x=>x.id===id))));
+$("qAkt").oninput=$("fAkt").onchange=renderFiles;
+
+function openKat(x){editId=x?.id||null;$("kCode").value=x?.code||"";$("kName").value=x?.name||"";$("kCat").value=x?.cat||"Ordnung";$("kFine").value=x?.fine??"";$("kJail").value=x?.jail??"";$("kDesc").value=x?.desc||"";const ok=can("catalog");lock($("fKat"),ok);$("kDel").hidden=!x||!ok;$("dKat").showModal()}
+$("addKat").onclick=()=>openKat();
+$("fKat").onsubmit=e=>{e.preventDefault();save("catalog",{id:editId||undefined,code:$("kCode").value.trim(),name:$("kName").value.trim(),cat:$("kCat").value,fine:+$("kFine").value||0,jail:+$("kJail").value||0,desc:$("kDesc").value.trim()});$("dKat").close()};
+$("kDel").onclick=()=>{if($("kDel").dataset.sure){del("catalog",editId);$("dKat").close()}else{$("kDel").dataset.sure=1;$("kDel").textContent="Wirklich löschen?"}};
+$("dKat").addEventListener("close",()=>{$("kDel").textContent="Löschen";delete $("kDel").dataset.sure});
+$("katList").addEventListener("click",e=>rowOpen(e,"kat",id=>openKat(S.catalog.find(x=>x.id===id))));
+$("katList").addEventListener("keydown",e=>rowOpen(e,"kat",id=>openKat(S.catalog.find(x=>x.id===id))));
+$("qKat").oninput=renderCatalog;
+
+function renderMe(){const el=$("me"),m=myM();$("topName").textContent=m?.name||(ME.owner?"Leitung":"Gast");$("topAv").textContent=ini(m?.name||(ME.owner?"L":"?"));
+ if(ME.owner){el.innerHTML=`<b>Leitung (Admin)</b> · volle Rechte in allen Bereichen.`;return}
+ if(m){const ar=Object.keys(AREA).filter(can);el.innerHTML=`<b>${esc(m.name)}</b> · ${esc(rname(m.rank))} · ${esc(m.unit)} — ${m.status==="Suspendiert"?"suspendiert, nur lesen":ar.length?"darf bearbeiten: "+ar.map(a=>`<span class="pill">${AREA[a]}</span>`).join(""):"nur lesen"}`;return}
+ if(!ME.uid){el.textContent="Nur lesen. Melde dich oben rechts mit Discord an, um dein Konto zu verknüpfen.";return}
+ const cl=S.claims.find(c=>c.id===ME.uid),mine=cl&&S.members.find(x=>x.id===cl.memberId);
+ if(mine){el.innerHTML=`Verknüpfung mit <b>${esc(mine.name)}</b> angefragt – wartet auf Bestätigung durch die Leitung.`;return}
+ const free=S.members.filter(x=>!x.uid&&!S.claims.some(c=>c.memberId===x.id)).sort((a,b)=>a.name.localeCompare(b.name));
+ el.innerHTML=`<span>Konto nicht verknüpft – du kannst nur lesen.</span>${free.length?`<select id="claimSel" aria-label="Deinen Eintrag wählen">${free.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select><button type="button" id="claimBtn">Das bin ich</button>`:""}`}
+$("me").addEventListener("click",e=>{if(e.target.id!=="claimBtn")return;const x=S.members.find(y=>y.id===$("claimSel").value);if(x&&ME.uid)save("claims",{id:ME.uid,memberId:x.id})});
+
+/* Strafrechner */
+const cart=new Map();let calcCat="";
+function renderCalc(){
+ const cats=[...new Set(S.catalog.map(k=>k.cat))].sort();
+ $("calcCats").innerHTML=["",...cats].map(c=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${c===calcCat}">${c?esc(c):"Alle"}</button>`).join("");
+ const q=$("qCalc").value.toLowerCase();
+ const list=S.catalog.filter(k=>(!calcCat||k.cat===calcCat)&&(!q||(k.code+" "+k.name+" "+(k.desc||"")).toLowerCase().includes(q))).sort((a,b)=>(parseInt(a.code.replace(/\D/g,""))||0)-(parseInt(b.code.replace(/\D/g,""))||0));
+ $("calcList").innerHTML=list.length?list.map(k=>{const n=cart.get(k.id)||0;return `<div class="law ${n?"on":""}"><div><h4><span>${esc(k.code)}</span>${esc(k.name)}</h4><div class="meta"><span class="chip">${esc(k.cat)}</span><span class="chip b">${(k.fine||0).toLocaleString("de-DE")} $</span><span class="chip p">${k.jail||0} HE</span></div></div><div class="qty"><button type="button" data-dec="${esc(k.id)}" aria-label="Weniger" ${n?"":"disabled"}>−</button><b>${n}</b><button type="button" data-inc="${esc(k.id)}" aria-label="Hinzufügen">+</button></div>${k.desc?`<p>${esc(k.desc)}</p>`:""}</div>`}).join(""):`<div class="empty">${S.catalog.length?"Kein Delikt gefunden.":"Der Bußgeldkatalog ist leer."}</div>`;
+ drawBill();
+}
+function calcTotals(){const f=+$("calcMod").value;let fine=0,jail=0;const items=[];
+ cart.forEach((n,id)=>{const k=S.catalog.find(c=>c.id===id);if(!k)return;fine+=(k.fine||0)*n;jail+=(k.jail||0)*n;items.push({k,n})});
+ return{items,fine:Math.round(fine*f),jail:Math.round(jail*f)}}
+function drawBill(){const t=calcTotals();
+ $("billList").innerHTML=t.items.length?t.items.map(({k,n})=>`<li><span>${n>1?n+"× ":""}${esc(k.code)} ${esc(k.name)}</span><span>${((k.fine||0)*n).toLocaleString("de-DE")} $</span></li>`).join(""):'<li style="color:var(--mute)">Noch keine Delikte ausgewählt.</li>';
+ $("totFine").textContent=t.fine.toLocaleString("de-DE")+" $";$("totJail").textContent=t.jail+" HE";$("calcAkt").hidden=!can("files")}
+$("calcList").addEventListener("click",e=>{const i=e.target.closest("[data-inc]"),d=e.target.closest("[data-dec]");
+ if(i)cart.set(i.dataset.inc,(cart.get(i.dataset.inc)||0)+1);
+ if(d){const n=(cart.get(d.dataset.dec)||0)-1;n>0?cart.set(d.dataset.dec,n):cart.delete(d.dataset.dec)}
+ if(i||d)renderCalc()});
+$("calcCats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){calcCat=b.dataset.cat;renderCalc()}});
+$("qCalc").oninput=renderCalc;$("calcMod").onchange=drawBill;
+$("calcClear").onclick=()=>{cart.clear();$("calcMsg").textContent="";renderCalc()};
+$("calcCopy").onclick=async()=>{const t=calcTotals();if(!t.items.length)return;
+ const txt=`Delikte: ${t.items.map(({k,n})=>(n>1?n+"x ":"")+k.code+" "+k.name).join(", ")} | Geldstrafe: ${t.fine.toLocaleString("de-DE")} $ | Haft: ${t.jail} HE${$("calcMod").value!=="1"?" | "+$("calcMod").selectedOptions[0].text:""}`;
+ try{await navigator.clipboard.writeText(txt);$("calcMsg").textContent="Kopiert."}catch(e){$("calcMsg").textContent=txt}};
+$("calcAkt").onclick=()=>{const ids=[];cart.forEach((n,id)=>ids.push(id));location.hash="akten";openAkt(null,ids)};
+
+route();
+
+/* connect: Supabase (Datenbank + Discord-Login) */
+const sb=window.supabase&&typeof SUPABASE_URL!=="undefined"?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+if(!sb){toast("nicht eingerichtet – Supabase-Daten oben im Code eintragen");$("authBtn").hidden=true}
+else{
+ db={
+  doc(path){const[col,id]=path.split("/");return{
+   async set(o){const{error}=await sb.from("lspd_docs").upsert({col,id,data:o});if(error)throw error},
+   async delete(){const{error}=await sb.from("lspd_docs").delete().eq("col",col).eq("id",id);if(error)throw error}}},
+  collection(col){return{onSnapshot(cb,err){
+   const load=async()=>{const{data,error}=await sb.from("lspd_docs").select("id,data").eq("col",col);if(error){err&&err(error);return}cb({docs:data.map(r=>({id:r.id,data:()=>r.data}))})};
+   load();sb.channel("c-"+col).on("postgres_changes",{event:"*",schema:"public",table:"lspd_docs",filter:"col=eq."+col},load).subscribe()}}}
+ };
+ ["members","history","files","catalog","claims"].forEach(col=>db.collection(col).onSnapshot(snap=>{S[col]=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id}));toast("live verbunden");render()},()=>toast("Daten konnten nicht geladen werden")));
+ const setUser=session=>{const u=session?.user;ME.uid=u?.id||null;ME.owner=!!u&&OWNER_DISCORD_IDS.includes(String(u.user_metadata?.provider_id||""));$("authBtn").textContent=u?"Abmelden":"Mit Discord anmelden";render()};
+ sb.auth.getSession().then(r=>setUser(r.data.session));
+ sb.auth.onAuthStateChange((_e,session)=>setUser(session));
+ $("authBtn").onclick=async()=>{const{data}=await sb.auth.getSession();
+  if(data.session)await sb.auth.signOut();
+  else await sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.href.split("#")[0]}})};
+}
+}
+</script>
+
+</body>
+</html>
