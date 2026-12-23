@@ -224,7 +224,9 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
 
 <dialog id="dMem"><form id="fMem">
  <h3 id="tMem">Officer</h3>
- <div class="row"><label>Name<input id="mName" required></label><label>Dienstnummer<input id="mDn" placeholder="z. B. PU-76"></label></div>
+ <div class="row"><label>Name<input id="mName" required></label><label>Dienstnummer<input id="mDn" placeholder="wird automatisch vergeben" readonly></label></div>
+ <label>Discord-Mitglied<select id="mDiscord"><option value="">– nicht verknüpft –</option></select></label>
+ <p class="sample" id="mDiscHint">Rang, Unit-Rolle und Servername („Dienstnummer | Name“) werden auf Discord automatisch gesetzt.</p>
  <div class="row"><label>Rang<select id="mRank"></select></label><label>Unit<select id="mUnit"></select></label></div>
  <div class="row"><label>Status<select id="mStatus"><option>Aktiv</option><option>Abwesend</option><option>Suspendiert</option></select></label><label>Eingestellt am<input id="mJoin" type="date"></label></div>
  <label>Notiz<textarea id="mNote" rows="2"></textarea></label>
@@ -280,8 +282,10 @@ let db=null,cur="profil",selId="",editId=null;
 /* Rechte nach Abteilung (aus der Bewerbung) */
 const PERMS={PU:["files"],TU:["files"],SRT:["files","wanted"],CID:["files","wanted"],ASU:["files"],PAU:["members","train","promote"],IAD:["discipline"]};
 const AREA={members:"Mitglieder",train:"Ausbildungen",promote:"Beförderungen",discipline:"Sanktionen",files:"Akten",wanted:"Fahndungen",catalog:"Bußgeldkatalog"};
-const ME={uid:null,owner:false};
-const myM=()=>ME.uid?S.members.find(x=>x.uid===ME.uid):null;
+const ME={uid:null,owner:false,did:null,token:null};
+const myM=()=>ME.uid?S.members.find(x=>x.uid===ME.uid||(ME.did&&x.discordId===ME.did)):null;
+let GM=null;
+async function guildMembers(){if(GM)return GM;if(!ME.token)return[];try{const r=await fetch(SUPABASE_URL+"/functions/v1/lspd-bot?guildmembers=1",{headers:{Authorization:"Bearer "+ME.token}});if(!r.ok)return[];GM=(await r.json()).members||[];return GM}catch(e){return[]}}
 const isLead=m=>m&&(m.unit==="Leitung"||m.rank>=20);
 function can(a){if(ME.owner)return true;const m=myM();if(!m||m.status==="Suspendiert")return false;if(isLead(m))return true;return(PERMS[(m.unit||"").split(" ")[0]]||[]).includes(a)}
 const HTYPES={"Ausbildung":"train","Prüfung bestanden":"train","Beförderung":"promote","Degradierung":"discipline","Sanktion":"discipline","Verwarnung":"discipline"};
@@ -384,7 +388,8 @@ function renderCatalog(){
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function openMem(x){editId=x?.id||null;const ok=can("members");$("tMem").textContent=!ok?"Officer":x?"Officer bearbeiten":"Officer hinzufügen";
  $("mName").value=x?.name||"";$("mDn").value=x?.dn||"";$("mRank").value=x?.rank||2;$("mUnit").value=x?.unit||UNITS[1];$("mStatus").value=x?.status||"Aktiv";$("mJoin").value=x?.joined||today();$("mNote").value=x?.note||"";
- lock($("fMem"),ok);$("mDel").hidden=!x||!ok;
+ lock($("fMem"),ok);$("mDn").readOnly=true;$("mDel").hidden=!x||!ok;
+ fillDiscord(x);
  const L=$("mLink"),lead=ME.owner||isLead(myM());L.hidden=!x||!lead;
  const cl=x&&S.claims.find(c=>c.memberId===x.id);
  if(x&&lead)L.innerHTML=x.uid?`Discord-Konto verknüpft. <button type="button" id="mUnlink">Verknüpfung lösen</button>`:cl?`Konto möchte sich verknüpfen. <button type="button" class="pri" id="mConfirm">Bestätigen</button> <button type="button" id="mReject">Ablehnen</button>`:"Noch kein Discord-Konto verknüpft.";
@@ -395,9 +400,17 @@ $("mLink").addEventListener("click",e=>{const x=S.members.find(y=>y.id===editId)
  if(id==="mReject"&&cl)del("claims",cl.id);
  if(id==="mUnlink")save("members",{...x,uid:null,claim:null});
  if(/^m(Confirm|Reject|Unlink)$/.test(id))$("dMem").close()});
+async function fillDiscord(x){const sel=$("mDiscord"),curId=x?.discordId||"";
+ const used=new Set(S.members.filter(m=>m.discordId&&m.id!==x?.id).map(m=>m.discordId));
+ sel.innerHTML=`<option value="">– nicht verknüpft –</option>`+(curId?`<option value="${esc(curId)}" selected>${esc(curId)}</option>`:"");
+ if(!can("members"))return;
+ const list=await guildMembers();
+ if(!list.length){$("mDiscHint").textContent="Discord-Liste nicht verfügbar – bitte mit Discord anmelden.";return}
+ sel.innerHTML=`<option value="">– nicht verknüpft –</option>`+list.filter(g=>!used.has(g.id)||g.id===curId).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${esc(g.id)}"${g.id===curId?" selected":""}>${esc(g.name)} (@${esc(g.username)})</option>`).join("");
+ sel.onchange=()=>{const g=list.find(y=>y.id===sel.value);if(g&&!$("mName").value.trim())$("mName").value=g.name.replace(/^\S+\s*\|\s*/,"")}}
 $("addMem").onclick=()=>openMem();
 $("fMem").onsubmit=e=>{e.preventDefault();const o=S.members.find(x=>x.id===editId)||{};
- save("members",{...o,id:editId||undefined,name:$("mName").value.trim(),dn:$("mDn").value.trim(),rank:+$("mRank").value,unit:$("mUnit").value,status:$("mStatus").value,joined:$("mJoin").value,note:$("mNote").value,trainings:o.trainings||{}});$("dMem").close()};
+ save("members",{...o,id:editId||undefined,name:$("mName").value.trim(),dn:o.dn||"",discordId:$("mDiscord").value||null,rank:+$("mRank").value,unit:$("mUnit").value,status:$("mStatus").value,joined:$("mJoin").value,note:$("mNote").value,trainings:o.trainings||{}});$("dMem").close()};
 $("mDel").onclick=()=>{if($("mDel").dataset.sure){del("members",editId);$("dMem").close();$("mDel").textContent="Löschen";delete $("mDel").dataset.sure}else{$("mDel").dataset.sure=1;$("mDel").textContent="Wirklich löschen?"}};
 $("dMem").addEventListener("close",()=>{$("mDel").textContent="Löschen";delete $("mDel").dataset.sure});
 
@@ -498,7 +511,7 @@ else{
    load();sb.channel("c-"+col).on("postgres_changes",{event:"*",schema:"public",table:"lspd_docs",filter:"col=eq."+col},load).subscribe()}}}
  };
  ["members","history","files","catalog","claims"].forEach(col=>db.collection(col).onSnapshot(snap=>{S[col]=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id}));toast("live verbunden");render()},()=>toast("Daten konnten nicht geladen werden")));
- const setUser=session=>{const u=session?.user;ME.uid=u?.id||null;ME.owner=!!u&&OWNER_DISCORD_IDS.includes(String(u.user_metadata?.provider_id||""));$("authBtn").textContent=u?"Abmelden":"Mit Discord anmelden";render()};
+ const setUser=session=>{const u=session?.user;ME.uid=u?.id||null;ME.token=session?.access_token||null;GM=null;ME.did=u?String((d=>d&&(d.identity_data?.provider_id||d.identity_data?.sub||d.id))((u.identities||[]).find(i=>i.provider==="discord"))||u.user_metadata?.provider_id||""):null;ME.owner=!!u&&OWNER_DISCORD_IDS.includes(String(u.user_metadata?.provider_id||""));$("authBtn").textContent=u?"Abmelden":"Mit Discord anmelden";render()};
  sb.auth.getSession().then(r=>setUser(r.data.session));
  sb.auth.onAuthStateChange((_e,session)=>setUser(session));
  $("authBtn").onclick=async()=>{const{data}=await sb.auth.getSession();
