@@ -224,9 +224,9 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
 
 <dialog id="dMem"><form id="fMem">
  <h3 id="tMem">Officer</h3>
- <div class="row"><label>Name<input id="mName" required></label><label>Dienstnummer<input id="mDn" placeholder="wird automatisch vergeben" readonly></label></div>
+ <div class="row"><label>Name<input id="mName" required></label><label>Dienstnummer<input id="mDn" placeholder="leer lassen = automatisch"></label></div>
  <label>Discord-Mitglied<select id="mDiscord"><option value="">– nicht verknüpft –</option></select></label>
- <p class="sample" id="mDiscHint">Rang, Unit-Rolle und Servername („Dienstnummer | Name“) werden auf Discord automatisch gesetzt.</p>
+ <p class="sample" id="mDiscHint">Dienstnummer frei eintragen oder leer lassen (dann z. B. 01 bzw. PU-01). Rang, Unit-Rolle und Servername („Dienstnummer | Name“) setzt der Bot automatisch auf Discord.</p>
  <div class="row"><label>Rang<select id="mRank"></select></label><label>Unit<select id="mUnit"></select></label></div>
  <div class="row"><label>Status<select id="mStatus"><option>Aktiv</option><option>Abwesend</option><option>Suspendiert</option></select></label><label>Eingestellt am<input id="mJoin" type="date"></label></div>
  <label>Notiz<textarea id="mNote" rows="2"></textarea></label>
@@ -388,7 +388,7 @@ function renderCatalog(){
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 function openMem(x){editId=x?.id||null;const ok=can("members");$("tMem").textContent=!ok?"Officer":x?"Officer bearbeiten":"Officer hinzufügen";
  $("mName").value=x?.name||"";$("mDn").value=x?.dn||"";$("mRank").value=x?.rank||2;$("mUnit").value=x?.unit||UNITS[1];$("mStatus").value=x?.status||"Aktiv";$("mJoin").value=x?.joined||today();$("mNote").value=x?.note||"";
- lock($("fMem"),ok);$("mDn").readOnly=true;$("mDel").hidden=!x||!ok;
+ lock($("fMem"),ok);$("mDel").hidden=!x||!ok;
  fillDiscord(x);
  const L=$("mLink"),lead=ME.owner||isLead(myM());L.hidden=!x||!lead;
  const cl=x&&S.claims.find(c=>c.memberId===x.id);
@@ -410,7 +410,7 @@ async function fillDiscord(x){const sel=$("mDiscord"),curId=x?.discordId||"";
  sel.onchange=()=>{const g=list.find(y=>y.id===sel.value);if(g&&!$("mName").value.trim())$("mName").value=g.name.replace(/^\S+\s*\|\s*/,"")}}
 $("addMem").onclick=()=>openMem();
 $("fMem").onsubmit=e=>{e.preventDefault();const o=S.members.find(x=>x.id===editId)||{};
- save("members",{...o,id:editId||undefined,name:$("mName").value.trim(),dn:o.dn||"",discordId:$("mDiscord").value||null,rank:+$("mRank").value,unit:$("mUnit").value,status:$("mStatus").value,joined:$("mJoin").value,note:$("mNote").value,trainings:o.trainings||{}});$("dMem").close()};
+ save("members",{...o,id:editId||undefined,name:$("mName").value.trim(),dn:$("mDn").value.trim(),discordId:$("mDiscord").value||null,rank:+$("mRank").value,unit:$("mUnit").value,status:$("mStatus").value,joined:$("mJoin").value,note:$("mNote").value,trainings:o.trainings||{}});$("dMem").close()};
 $("mDel").onclick=()=>{if($("mDel").dataset.sure){del("members",editId);$("dMem").close();$("mDel").textContent="Löschen";delete $("mDel").dataset.sure}else{$("mDel").dataset.sure=1;$("mDel").textContent="Wirklich löschen?"}};
 $("dMem").addEventListener("close",()=>{$("mDel").textContent="Löschen";delete $("mDel").dataset.sure});
 
