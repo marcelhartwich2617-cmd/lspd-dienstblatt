@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LSPD Dienstblatt</title>
-<meta name="description" content="LSPD Dienstblatt: Mitglieder, Ausbildungen, Akten, Bußgeldkatalog und Strafrechner.">
+<meta name="description" content="LSPD Dienstblatt: Mitglieder, Ausbildungen, Akten, Strafkatalog und Strafrechner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@ nav a[aria-current=page]{background:#1d2a44;color:var(--sky)}
   <a href="#ausbildung" title="Ausbildung & Beförderung" aria-label="Ausbildung und Beförderung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></a>
   <a href="#akten" title="Akten" aria-label="Akten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg></a>
   <a href="#rechner" title="Strafrechner" aria-label="Strafrechner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></a>
-  <a href="#katalog" title="Bußgeldkatalog" aria-label="Bußgeldkatalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></a>
+  <a href="#katalog" title="Strafkatalog" aria-label="Strafkatalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></a>
  </nav>
 </aside>
 <div>
@@ -186,7 +186,9 @@ section[hidden]{display:none}
 </section>
 
 <section id="v-katalog" hidden>
- <div class="bar"><h2>Bußgeldkatalog</h2><input id="qKat" type="search" placeholder="Paragraf oder Delikt suchen" aria-label="Katalog suchen"><button class="pri" id="addKat">Delikt hinzufügen</button></div>
+ <div class="bar"><h2>Strafkatalog</h2><input id="qKat" type="search" placeholder="Paragraf oder Delikt suchen" aria-label="Katalog suchen"><button class="pri" id="addKat">Delikt hinzufügen</button></div>
+ <div class="cats" id="katCats"></div>
+ <p class="sample" id="katInfo"></p>
  <div id="katList"></div>
 </section>
 
@@ -257,7 +259,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
 
 <dialog id="dKat"><form id="fKat">
  <h3>Delikt</h3>
- <div class="row"><label>Paragraf<input id="kCode" required placeholder="§ 12"></label><label>Kategorie<select id="kCat"><option>Verkehr</option><option>Ordnung</option><option>Eigentum</option><option>Gewalt</option><option>Waffen</option><option>Drogen</option><option>Staat</option></select></label></div>
+ <div class="row"><label>Paragraf<input id="kCode" required placeholder="§ 12"></label><label>Kategorie<select id="kCat"><option>Verkehr (StVO)</option><option>Öffentliche Ordnung</option><option>Staatsgewalt &amp; Amtsdelikte</option><option>Eigentum &amp; Vermögen</option><option>Gewalt &amp; Personen</option><option>Waffen (WaffG)</option><option>Betäubungsmittel (BtMG)</option><option>Justiz &amp; Rechtspflege</option><option>Sonstiges</option></select></label></div>
  <label>Delikt<input id="kName" required></label>
  <label>Gesetzestext / Erklärung<textarea id="kDesc" rows="3"></textarea></label>
  <div class="row"><label>Geldstrafe ($)<input id="kFine" type="number" min="0" step="50"></label><label>Haft (HE)<input id="kJail" type="number" min="0"></label></div>
@@ -281,7 +283,7 @@ const S={members:[],history:[],files:[],catalog:[],claims:[]};
 let db=null,cur="profil",selId="",editId=null;
 /* Rechte nach Abteilung (aus der Bewerbung) */
 const PERMS={PU:["files"],TU:["files"],SRT:["files","wanted"],CID:["files","wanted"],ASU:["files"],PAU:["members","train","promote"],IAD:["discipline"]};
-const AREA={members:"Mitglieder",train:"Ausbildungen",promote:"Beförderungen",discipline:"Sanktionen",files:"Akten",wanted:"Fahndungen",catalog:"Bußgeldkatalog"};
+const AREA={members:"Mitglieder",train:"Ausbildungen",promote:"Beförderungen",discipline:"Sanktionen",files:"Akten",wanted:"Fahndungen",catalog:"Strafkatalog"};
 const ME={uid:null,owner:false,did:null,token:null};
 const myM=()=>ME.uid?S.members.find(x=>x.uid===ME.uid||(ME.did&&x.discordId===ME.did)):null;
 let GM=null;
@@ -378,11 +380,18 @@ function renderFiles(){
 }
 const chargeNames=x=>(x.charges||[]).map(id=>{const c=S.catalog.find(k=>k.id===id);return c?c.code+" "+c.name:""}).filter(Boolean).join(", ");
 
+let katCat="";
 function renderCatalog(){
- const q=$("qKat").value.toLowerCase();
- const list=S.catalog.filter(x=>!q||(x.code+" "+x.name+" "+x.cat).toLowerCase().includes(q)).sort((a,b)=>(parseInt(a.code.replace(/\D/g,""))||0)-(parseInt(b.code.replace(/\D/g,""))||0));
- $("katList").innerHTML=list.length?`<table class="stack"><thead><tr><th>Paragraf</th><th>Delikt</th><th>Kategorie</th><th>Geldstrafe</th><th>Haft</th></tr></thead><tbody>${list.map(x=>`<tr class="click" data-kat="${esc(x.id)}" tabindex="0"><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}</td><td><span class="pill">${esc(x.cat)}</span></td><td>${(x.fine||0).toLocaleString("de-DE")} $</td><td>${x.jail||0} HE</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${S.catalog.length?"Keine Treffer.":"Der Katalog ist leer."}</div>`;
+ const q=$("qKat").value.toLowerCase().trim(),num=x=>parseInt(String(x.code).replace(/\D/g,""))||0;
+ const all=[...S.catalog].sort((a,b)=>num(a)-num(b)),cats=[...new Set(all.map(x=>x.cat||"Sonstiges"))];
+ $("katCats").innerHTML=["",...cats].map(c=>`<button type="button" data-kc="${esc(c)}" aria-pressed="${c===katCat}">${c?esc(c):"Alle"}</button>`).join("");
+ const list=all.filter(x=>(!katCat||(x.cat||"Sonstiges")===katCat)&&(!q||(x.code+" "+x.name+" "+x.cat+" "+(x.desc||"")).toLowerCase().includes(q)));
+ $("katInfo").textContent=`${list.length} von ${all.length} Paragrafen · HE = Hafteinheiten · Strafmaß: Geständnis −25 %, Wiederholungstäter +50 %`;
+ if(!list.length){$("katList").innerHTML=`<div class="empty">${all.length?"Keine Treffer.":"Der Katalog ist leer."}</div>`;return}
+ const groups={};list.forEach(x=>(groups[x.cat||"Sonstiges"]||=[]).push(x));
+ $("katList").innerHTML=Object.entries(groups).map(([g,ks])=>`<h3 style="margin:18px 0 8px">${esc(g)} <span class="pill">${ks.length}</span></h3><table class="stack"><thead><tr><th>Paragraf</th><th>Delikt</th><th>Geldstrafe</th><th>Haft</th></tr></thead><tbody>${ks.map(x=>`<tr class="click" data-kat="${esc(x.id)}" tabindex="0"><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}${x.desc?`<div class="sample" style="margin:2px 0 0">${esc(x.desc)}</div>`:""}</td><td>${(x.fine||0).toLocaleString("de-DE")} $</td><td>${x.jail||0} HE</td></tr>`).join("")}</tbody></table>`).join("");
 }
+$("katCats").addEventListener("click",e=>{const b=e.target.closest("[data-kc]");if(b){katCat=b.dataset.kc;renderCatalog()}});
 
 /* dialogs */
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -449,7 +458,7 @@ $("aktList").addEventListener("click",e=>rowOpen(e,"akt",id=>openAkt(S.files.fin
 $("aktList").addEventListener("keydown",e=>rowOpen(e,"akt",id=>openAkt(S.files.find(x=>x.id===id))));
 $("qAkt").oninput=$("fAkt").onchange=renderFiles;
 
-function openKat(x){editId=x?.id||null;$("kCode").value=x?.code||"";$("kName").value=x?.name||"";$("kCat").value=x?.cat||"Ordnung";$("kFine").value=x?.fine??"";$("kJail").value=x?.jail??"";$("kDesc").value=x?.desc||"";const ok=can("catalog");lock($("fKat"),ok);$("kDel").hidden=!x||!ok;$("dKat").showModal()}
+function openKat(x){editId=x?.id||null;$("kCode").value=x?.code||"";$("kName").value=x?.name||"";$("kCat").value=x?.cat||"Sonstiges";$("kFine").value=x?.fine??"";$("kJail").value=x?.jail??"";$("kDesc").value=x?.desc||"";const ok=can("catalog");lock($("fKat"),ok);$("kDel").hidden=!x||!ok;$("dKat").showModal()}
 $("addKat").onclick=()=>openKat();
 $("fKat").onsubmit=e=>{e.preventDefault();save("catalog",{id:editId||undefined,code:$("kCode").value.trim(),name:$("kName").value.trim(),cat:$("kCat").value,fine:+$("kFine").value||0,jail:+$("kJail").value||0,desc:$("kDesc").value.trim()});$("dKat").close()};
 $("kDel").onclick=()=>{if($("kDel").dataset.sure){del("catalog",editId);$("dKat").close()}else{$("kDel").dataset.sure=1;$("kDel").textContent="Wirklich löschen?"}};
@@ -475,7 +484,7 @@ function renderCalc(){
  $("calcCats").innerHTML=["",...cats].map(c=>`<button type="button" data-cat="${esc(c)}" aria-pressed="${c===calcCat}">${c?esc(c):"Alle"}</button>`).join("");
  const q=$("qCalc").value.toLowerCase();
  const list=S.catalog.filter(k=>(!calcCat||k.cat===calcCat)&&(!q||(k.code+" "+k.name+" "+(k.desc||"")).toLowerCase().includes(q))).sort((a,b)=>(parseInt(a.code.replace(/\D/g,""))||0)-(parseInt(b.code.replace(/\D/g,""))||0));
- $("calcList").innerHTML=list.length?list.map(k=>{const n=cart.get(k.id)||0;return `<div class="law ${n?"on":""}"><div><h4><span>${esc(k.code)}</span>${esc(k.name)}</h4><div class="meta"><span class="chip">${esc(k.cat)}</span><span class="chip b">${(k.fine||0).toLocaleString("de-DE")} $</span><span class="chip p">${k.jail||0} HE</span></div></div><div class="qty"><button type="button" data-dec="${esc(k.id)}" aria-label="Weniger" ${n?"":"disabled"}>−</button><b>${n}</b><button type="button" data-inc="${esc(k.id)}" aria-label="Hinzufügen">+</button></div>${k.desc?`<p>${esc(k.desc)}</p>`:""}</div>`}).join(""):`<div class="empty">${S.catalog.length?"Kein Delikt gefunden.":"Der Bußgeldkatalog ist leer."}</div>`;
+ $("calcList").innerHTML=list.length?list.map(k=>{const n=cart.get(k.id)||0;return `<div class="law ${n?"on":""}"><div><h4><span>${esc(k.code)}</span>${esc(k.name)}</h4><div class="meta"><span class="chip">${esc(k.cat)}</span><span class="chip b">${(k.fine||0).toLocaleString("de-DE")} $</span><span class="chip p">${k.jail||0} HE</span></div></div><div class="qty"><button type="button" data-dec="${esc(k.id)}" aria-label="Weniger" ${n?"":"disabled"}>−</button><b>${n}</b><button type="button" data-inc="${esc(k.id)}" aria-label="Hinzufügen">+</button></div>${k.desc?`<p>${esc(k.desc)}</p>`:""}</div>`}).join(""):`<div class="empty">${S.catalog.length?"Kein Delikt gefunden.":"Der Strafkatalog ist leer."}</div>`;
  drawBill();
 }
 function calcTotals(){const f=+$("calcMod").value;let fine=0,jail=0;const items=[];
