@@ -2,9 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LSPD Dienstblatt</title>
-<meta name="description" content="LSPD Dienstblatt: Mitglieder, Ausbildungen, Akten, Strafkatalog und Strafrechner.">
+<title>SCPD Dienstblatt</title>
+<meta name="description" content="SCPD Dienstblatt: Mitglieder, Ausbildungen, Akten, Strafkatalog und Strafrechner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -60,7 +61,7 @@ nav a[aria-current=page]{background:#1d2a44;color:var(--sky)}
 </aside>
 <div>
 <div class="topbar">
- <div class="status"><span><span class="dot"></span>LSPD: <b id="sAct">0</b> aktiv</span><span class="sep">·</span><span>Offene Akten: <b id="sOpen">0</b></span><span class="sep">·</span><span>Fahndungen: <b class="alert" id="sWant">0</b></span></div>
+ <div class="status"><span><span class="dot"></span>SCPD: <b id="sAct">0</b> aktiv</span><span class="sep">·</span><span>Offene Akten: <b id="sOpen">0</b></span><span class="sep">·</span><span>Fahndungen: <b class="alert" id="sWant">0</b></span></div>
  <div class="who"><div class="av" id="topAv">?</div><span id="topName">Gast</span></div>
  <button type="button" id="authBtn" style="min-height:38px">Mit Discord anmelden</button>
  <span id="conn">verbinde …</span>
@@ -353,7 +354,7 @@ function renderMine(){
    ${card("g",I('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),"Ausbildungen",m?`${TRAIN.filter(t=>tr[t]).length} von ${TRAIN.length} abgeschlossen`:"–")}
    ${card("y",I('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'),"Rechte",ar.length?ar.map(a=>`<span class="chip b" style="margin:2px">${AREA[a]}</span>`).join(" "):"nur lesen")}
    ${card("b",I('<path d="M3 6h6l2 2h10v11H3z"/>'),"Meine Akten",m?String(files):"–")}
-   ${card("g",I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),"Im LSPD seit",m?fmtD(m.joined):"–")}
+   ${card("g",I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),"Im SCPD seit",m?fmtD(m.joined):"–")}
   </div>`;
 }
 $("prof").addEventListener("click",e=>{if(e.target.closest("#goAus")){selId=myM()?.id||selId;location.hash="ausbildung"}if(e.target.closest("#goAkt")){location.hash="akten";openAkt()}});

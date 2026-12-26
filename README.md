@@ -1,3 +1,3 @@
-# LSPD Dienstblatt
+# SCPD Dienstblatt
 
-Dienstblatt des Los Santos Police Department (Website + Discord-Bot, Daten in Supabase).
+Dienstblatt des Santos City Police Department (Website + Discord-Bot, Daten in Supabase).
