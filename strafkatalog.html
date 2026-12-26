@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strafkatalog · LSPD</title>
+<meta name="description" content="Öffentlicher Strafkatalog des Los Santos Police Department: alle Paragrafen mit Geldstrafe und Haftzeit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#121b2e;--line:#22304d;--text:#e6ebf5;--mute:#8d9ab3;--gold:#d4af37;--red:#e0364f;--blue:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:inherit}
+header{background:linear-gradient(135deg,#0a1530,#14295a 60%,#0b1838);border-bottom:3px solid var(--gold)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:18px;padding:28px 0 22px}
+.badge{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1c3672,#0d1c40);border:3px solid var(--gold);display:grid;place-items:center;font-weight:800;color:var(--gold);letter-spacing:.5px;flex:none}
+h1{margin:0;font-size:28px;letter-spacing:.3px}
+.sub{color:#b9c6e0;margin-top:2px}
+.tools{position:sticky;top:0;z-index:5;background:rgba(11,18,32,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 0}
+.tools .wrap{display:flex;flex-direction:column;gap:12px}
+input[type=search]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:inherit}
+input[type=search]:focus{outline:2px solid var(--blue);outline-offset:1px}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cats button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:6px 12px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#111;font-weight:700}
+.info{color:var(--mute);font-size:13px;margin:18px 0 4px}
+section{margin:22px 0 8px}
+section h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.count{font-size:12px;background:#1d2a45;color:#b9c6e0;border-radius:999px;padding:2px 9px;font-weight:600}
+.law{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.code{font-weight:800;color:var(--gold);white-space:nowrap}
+.name{font-weight:600}
+.desc{color:var(--mute);font-size:13px;margin-top:2px}
+.pen{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 9px;white-space:nowrap}
+.chip.f{background:rgba(59,130,246,.15);color:#8db8ff}
+.chip.j{background:rgba(224,54,79,.15);color:#ff8a9b}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+footer{color:var(--mute);font-size:13px;padding:30px 0 40px;border-top:1px solid var(--line);margin-top:30px}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+@media (max-width:640px){.law{grid-template-columns:1fr}.pen{justify-content:flex-start}h1{font-size:22px}}
+@media print{.tools,footer .btn{display:none}body{background:#fff;color:#000}header{background:none;border-color:#000}.sub,.desc,.info{color:#444}.law{background:none;border-color:#bbb;break-inside:avoid}.code{color:#000}.chip.f,.chip.j{background:none;color:#000;border:1px solid #999}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="badge" aria-hidden="true">LSPD</div>
+ <div><h1>Strafkatalog</h1><div class="sub">Los Santos Police Department · unter der Leitung von Chief of Police Leonard Rodriguez</div></div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+ <input id="q" type="search" placeholder="Paragraf, Delikt oder Stichwort suchen – z. B. 301, Amtsanmaßung, Raub" aria-label="Strafkatalog durchsuchen">
+ <div class="cats" id="cats"></div>
+</div></div>
+
+<main class="wrap">
+ <p class="info" id="info">Lade Strafkatalog …</p>
+ <div id="list"></div>
+</main>
+
+<footer><div class="wrap">
+ <p><b>HE</b> = Hafteinheiten · Strafmaß: <b>Geständnis −25 %</b>, <b>Wiederholungstäter +50 %</b> · Bei mehreren Delikten werden Geldstrafen und Haft zusammengerechnet.</p>
+ <p>Der Katalog wird live aus dem Dienstblatt geladen und ist immer aktuell.</p>
+ <a class="btn" href="/">Zum Dienstblatt</a>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=x=>parseInt(String(x.code).replace(/\D/g,""))||0;
+let ALL=[],cat=new URLSearchParams(location.search).get("kategorie")||"";
+function render(){
+ const q=$("q").value.toLowerCase().trim();
+ const cats=[...new Set(ALL.map(x=>x.cat||"Sonstiges"))];
+ $("cats").innerHTML=["",...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${c?esc(c):"Alle"}</button>`).join("");
+ const list=ALL.filter(x=>(!cat||(x.cat||"Sonstiges")===cat)&&(!q||(x.code+" "+x.name+" "+x.cat+" "+(x.desc||"")).toLowerCase().includes(q)));
+ $("info").textContent=`${list.length} von ${ALL.length} Paragrafen`;
+ if(!list.length){$("list").innerHTML=`<div class="empty">Keine Treffer.</div>`;return}
+ const g={};list.forEach(x=>(g[x.cat||"Sonstiges"]||=[]).push(x));
+ $("list").innerHTML=Object.entries(g).map(([n,ks])=>`<section><h2>${esc(n)} <span class="count">${ks.length}</span></h2>${ks.map(x=>`<div class="law"><div class="code">${esc(x.code)}</div><div><div class="name">${esc(x.name)}</div>${x.desc?`<div class="desc">${esc(x.desc)}</div>`:""}</div><div class="pen"><span class="chip f">${(x.fine||0).toLocaleString("de-DE")} $</span><span class="chip j">${x.jail||0} HE</span></div></div>`).join("")}</section>`).join("");
+}
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;render()}});
+$("q").addEventListener("input",render);
+(async()=>{
+ try{
+  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const load=async()=>{const{data,error}=await sb.from("lspd_docs").select("data").eq("col","catalog");if(error)throw error;ALL=data.map(r=>r.data).sort((a,b)=>num(a)-num(b));render()};
+  await load();
+  sb.channel("pub-catalog").on("postgres_changes",{event:"*",schema:"public",table:"lspd_docs",filter:"col=eq.catalog"},load).subscribe();
+ }catch(e){$("info").textContent="Der Strafkatalog konnte nicht geladen werden."}
+})();
+</script>
+</body>
+</html>
