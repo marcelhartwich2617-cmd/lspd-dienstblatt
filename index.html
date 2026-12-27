@@ -56,6 +56,7 @@ nav a[aria-current=page]{background:#1d2a44;color:var(--sky)}
   <a href="#ausbildung" title="Ausbildung & Beförderung" aria-label="Ausbildung und Beförderung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg></a>
   <a href="#akten" title="Akten" aria-label="Akten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h6l2 2h10v11H3z"/></svg></a>
   <a href="#rechner" title="Strafrechner" aria-label="Strafrechner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg></a>
+  <a href="#funk" id="navFunk" title="Funkcodes (nur Beamte)" aria-label="Funkcodes" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="15" rx="2"/><path d="M10 7V2M10 11h4M10 14h4"/><path d="M19 5a5 5 0 010 6M21 3a8 8 0 010 10"/></svg></a>
   <a href="#katalog" title="Strafkatalog" aria-label="Strafkatalog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></a>
  </nav>
 </aside>
@@ -186,6 +187,12 @@ section[hidden]{display:none}
  </div>
 </section>
 
+<section id="v-funk" hidden>
+ <div class="bar"><h2>Funkcodes <span class="pill">nur für Beamte</span></h2><input id="qFunk" type="search" placeholder="Code oder Bedeutung suchen – z. B. 10-13, Verstärkung" aria-label="Funkcodes suchen"></div>
+ <div class="cats" id="funkCats"></div>
+ <div id="funkList"></div>
+</section>
+
 <section id="v-katalog" hidden>
  <div class="bar"><h2>Strafkatalog</h2><input id="qKat" type="search" placeholder="Paragraf oder Delikt suchen" aria-label="Katalog suchen"><button class="pri" id="addKat">Delikt hinzufügen</button></div>
  <div class="cats" id="katCats"></div>
@@ -280,7 +287,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fmtD=s=>s?s.split("-").reverse().join("."):"–";
 const rname=r=>RANKS[(r|0)-1]||"–";
-const S={members:[],history:[],files:[],catalog:[],claims:[]};
+const S={members:[],history:[],files:[],catalog:[],claims:[],funk:[]};
 let db=null,cur="profil",selId="",editId=null;
 /* Rechte nach Abteilung (aus der Bewerbung) */
 const PERMS={PU:["files"],TU:["files"],SRT:["files","wanted"],CID:["files","wanted"],ASU:["files"],PAU:["members","train","promote"],IAD:["discipline"]};
@@ -307,7 +314,7 @@ async function del(col,id){if(db){try{await db.doc(col+"/"+id).delete()}catch(e)
 function toast(t){$("conn").textContent=t}
 
 /* views */
-function route(){const h=location.hash.slice(1);cur=["profil","mitglieder","ausbildung","akten","rechner","katalog"].includes(h)?h:"profil";
+function route(){const h=location.hash.slice(1);cur=["profil","mitglieder","ausbildung","akten","rechner","katalog","funk"].includes(h)?h:"profil";
  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+cur);
  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  render()}
@@ -325,6 +332,8 @@ function render(){
  if(cur==="ausbildung")renderProfile();
  if(cur==="akten")renderFiles();
  if(cur==="katalog")renderCatalog();
+ if(cur==="funk")renderFunk();
+ $("navFunk").hidden=!canFunk();
  if(cur==="rechner")renderCalc();
 }
 
@@ -381,6 +390,21 @@ function renderFiles(){
 }
 const chargeNames=x=>(x.charges||[]).map(id=>{const c=S.catalog.find(k=>k.id===id);return c?c.code+" "+c.name:""}).filter(Boolean).join(", ");
 
+const canFunk=()=>ME.owner||(!!myM()&&myM().status!=="Suspendiert");
+let funkCat="";
+function renderFunk(){
+ if(!canFunk()){$("funkCats").innerHTML="";$("qFunk").hidden=true;$("funkList").innerHTML=`<div class="empty">🔒 Die Funkcodes sind nur für Beamte des SCPD sichtbar.<br>Melde dich oben rechts mit Discord an – dein Konto muss im Dienstblatt eingetragen sein.</div>`;return}
+ $("qFunk").hidden=false;
+ const q=$("qFunk").value.toLowerCase().trim(),all=[...S.funk].sort((a,b)=>(a.sort||0)-(b.sort||0)),cats=[...new Set(all.map(x=>x.cat))];
+ $("funkCats").innerHTML=["",...cats].map(c=>`<button type="button" data-fc="${esc(c)}" aria-pressed="${c===funkCat}">${c?esc(c):"Alle"}</button>`).join("");
+ const list=all.filter(x=>(!funkCat||x.cat===funkCat)&&(!q||(x.code+" "+x.name+" "+(x.desc||"")).toLowerCase().includes(q)));
+ if(!all.length){$("funkList").innerHTML=`<div class="empty">Funkcodes werden geladen …</div>`;return}
+ if(!list.length){$("funkList").innerHTML=`<div class="empty">Keine Treffer.</div>`;return}
+ const g={};list.forEach(x=>(g[x.cat]||=[]).push(x));
+ $("funkList").innerHTML=Object.entries(g).map(([n,ks])=>`<h3 style="margin:18px 0 8px">${esc(n)} <span class="pill">${ks.length}</span></h3><table class="stack"><thead><tr><th>Code</th><th>Bedeutung</th><th>Hinweis</th></tr></thead><tbody>${ks.map(x=>`<tr${x.prio?' style="background:rgba(224,54,79,.12)"':""}><td><b style="white-space:nowrap${x.prio?";color:#ff6b7f":""}">${esc(x.code)}</b></td><td>${x.prio?"🚨 ":""}${esc(x.name)}</td><td>${esc(x.desc||"")}</td></tr>`).join("")}</tbody></table>`).join("");
+}
+$("funkCats").addEventListener("click",e=>{const b=e.target.closest("[data-fc]");if(b){funkCat=b.dataset.fc;renderFunk()}});
+$("qFunk").addEventListener("input",renderFunk);
 let katCat="";
 function renderCatalog(){
  const q=$("qKat").value.toLowerCase().trim(),num=x=>parseInt(String(x.code).replace(/\D/g,""))||0;
@@ -521,7 +545,8 @@ else{
    load();sb.channel("c-"+col).on("postgres_changes",{event:"*",schema:"public",table:"lspd_docs",filter:"col=eq."+col},load).subscribe()}}}
  };
  ["members","history","files","catalog","claims"].forEach(col=>db.collection(col).onSnapshot(snap=>{S[col]=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id}));toast("live verbunden");render()},()=>toast("Daten konnten nicht geladen werden")));
- const setUser=session=>{const u=session?.user;ME.uid=u?.id||null;ME.token=session?.access_token||null;GM=null;ME.did=u?String((d=>d&&(d.identity_data?.provider_id||d.identity_data?.sub||d.id))((u.identities||[]).find(i=>i.provider==="discord"))||u.user_metadata?.provider_id||""):null;ME.owner=!!u&&OWNER_DISCORD_IDS.includes(String(u.user_metadata?.provider_id||""));$("authBtn").textContent=u?"Abmelden":"Mit Discord anmelden";render()};
+ const loadFunk=async()=>{const{data}=await sb.from("lspd_docs").select("data").eq("col","funk");S.funk=(data||[]).map(r=>r.data);render()};
+ const setUser=session=>{setTimeout(loadFunk,0);const u=session?.user;ME.uid=u?.id||null;ME.token=session?.access_token||null;GM=null;ME.did=u?String((d=>d&&(d.identity_data?.provider_id||d.identity_data?.sub||d.id))((u.identities||[]).find(i=>i.provider==="discord"))||u.user_metadata?.provider_id||""):null;ME.owner=!!u&&OWNER_DISCORD_IDS.includes(String(u.user_metadata?.provider_id||""));$("authBtn").textContent=u?"Abmelden":"Mit Discord anmelden";render()};
  sb.auth.getSession().then(r=>setUser(r.data.session));
  sb.auth.onAuthStateChange((_e,session)=>setUser(session));
  $("authBtn").onclick=async()=>{const{data}=await sb.auth.getSession();
